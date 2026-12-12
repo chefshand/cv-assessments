@@ -26,6 +26,13 @@ export default function Home() {
           <span className="muted block text-sm">Paste any finished A&amp;P: E/M level by MDM or time (whichever is higher), billing statement, G2211 / B1, and documentation questions.</span>
         </span>
       </Link>
+      <a href="/hcc" className="card mb-3 flex items-start gap-3 border-2 p-4 active:scale-[0.99]" style={{ borderColor: "var(--chip-on)" }}>
+        <span className="text-2xl" aria-hidden>📋</span>
+        <span>
+          <span className="block font-semibold">HCC kit</span>
+          <span className="muted block text-sm">CMS-HCC V28 documentation helper: tick conditions to build copy-ready A&amp;P text with codes and what each note needs.</span>
+        </span>
+      </a>
       <nav className="grid gap-3">
         {MODULES.map((m) => (
           <Link key={m.id} href={`/m/${m.id}`} className="card flex items-start gap-3 p-4 active:scale-[0.99]">

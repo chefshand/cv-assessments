@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },
+  async rewrites() {
+    // Standalone static page (public/hcc/index.html): no app layout, no global CSS.
+    return [{ source: "/hcc", destination: "/hcc/index.html" }];
+  },
 };
 
 export default nextConfig;

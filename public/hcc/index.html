@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cardiology HCC kit</title>
+<meta name="claude:search" content="A clinic reference and phrase builder for documenting Medicare Advantage risk-adjustment conditions (CMS-HCC V28) in a cardiology assessment and plan. Tick the conditions a patient has and the page assembles ready-to-paste assessment text with *** blanks, ICD-10 codes and what each note must contain. Also lists common cardiology diagnoses that carry no HCC. Looks like a ruled clinical bulletin with a checklist on the left and a live note panel on the right.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a clinic reference card, dense and exact
+   IDEA a printed coding pocket card crossed with the A/P section of a note
+   PICTURE the live assessment & plan panel that fills as conditions are ticked
+   COLOUR white ground, ink #14161a, deep teal #0b5d63, rule grey, warm red for traps
+   TYPE Libre Caslon Text display + Inter text
+   LAYOUT laptop: title + figures across top, checklist left 55%, sticky note right; phone: title, checklist, note, sticky copy bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5a6168,#9aa6a8);--rule:light-dark(#dfe3e6,#24343a);--teal:light-dark(#0b5d63,#5cc3c9);--tealbg:light-dark(#e6f2f2,#12292c);--panel:light-dark(#f6f8f8,#111c1f);--red:light-dark(#a3302a,#ef8a7f);--redbg:light-dark(#fbefed,#2a1717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(32px,4.4vw,48px)/1.05 "Libre Caslon Text",Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
+h2{font:400 26px/1.15 "Libre Caslon Text",Georgia,serif;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:600 15px/1.3 Inter,sans-serif;margin:22px 0 8px;color:var(--teal)}
+p{margin:0 0 10px}
+.lede{color:var(--mute);max-width:62ch;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.figs{display:flex;gap:28px}
+.fig b{display:block;font:400 40px/1 "Libre Caslon Text",serif;font-variant-numeric:tabular-nums;color:var(--teal)}
+.fig span{font-size:13px;color:var(--mute);white-space:nowrap}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;margin-top:24px;align-items:start}
+.row{border-top:1px solid var(--rule)}
+.row:last-child{border-bottom:1px solid var(--rule)}
+.pick{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 4px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:48px}
+.pick:hover{background:var(--panel)}
+.pick:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.box{width:20px;height:20px;border:1.5px solid var(--mute);border-radius:4px;display:grid;place-items:center}
+.on .box{background:var(--teal);border-color:var(--teal)}
+.on .box::after{content:"";width:6px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.nm{font-weight:600;font-size:15px}
+.cd{display:block;font-size:13px;color:var(--mute)}
+.hcc{font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hcc b{color:var(--teal);font-weight:600}
+.hcc small{display:block;color:var(--mute);font-size:13px}
+details.more{padding:0 4px 12px 40px}
+details.more summary{font-size:13px;color:var(--teal);cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+ "}
+details.more[open] summary::before{content:"− "}
+.more ul{margin:8px 0;padding-left:18px;font-size:14px}
+.more li{margin-bottom:3px}
+.codes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.codes span{font-size:13px;background:var(--tealbg);color:var(--ink);padding:2px 8px;border-radius:3px}
+.codes span b{color:var(--teal);margin-right:4px}
+.sp{font-size:13px;color:var(--mute)}
+.sp code{font-size:13px;color:var(--ink)}
+.note{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--teal);padding:18px}
+.note h2{font-size:22px;margin-bottom:4px}
+.note .hint{font-size:13px;color:var(--mute);margin-bottom:10px}
+textarea{width:100%;min-height:420px;resize:vertical;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.b{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--teal);background:var(--teal);color:var(--bg);cursor:pointer}
+button.b.ghost{background:none;color:var(--teal)}
+button.b:active{transform:translateY(1px)}
+.ok{font-size:13px;color:var(--teal);align-self:center}
+.lower{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}
+.trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:10px 0;border-top:1px solid var(--rule);font-size:14px}
+.trap b{font-weight:600}
+.trap .no{color:var(--red);font-size:13px;display:block}
+.rules ol{margin:0;padding-left:20px}
+.rules li{margin-bottom:10px}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:12px;margin-top:24px}
+.bar{display:none}
+@media(max-width:900px){.main,.lower{grid-template-columns:minmax(0,1fr)}.note{position:static}textarea{min-height:300px}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.figs{gap:20px}.fig b{font-size:32px}.trap{grid-template-columns:minmax(0,1fr)}details.more{padding-left:4px}
+.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:14px}
+.bar button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:0;background:var(--teal);color:#fff}
+body{padding-bottom:72px}}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Cardiology HCC kit</h1>
+      <p class="lede">Tick what the patient actually has and you evaluated today. The note panel builds the assessment and plan with *** blanks to fill (F2 in Epic). Mapped to CMS-HCC V28, the model used at 100% for 2026.</p>
+    </div>
+    <div class="figs">
+      <div class="fig"><b id="nSel">0</b><span>conditions ticked</span></div>
+      <div class="fig"><b id="nUsd">$0</b><span>Q4 incentive if documented</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="list"></div>
+    <aside class="note" id="noteBox">
+      <h2>Assessment &amp; plan</h2>
+      <p class="hint">Example selection shown. Fill every ***, delete what isn't true, then paste.</p>
+      <textarea id="out" spellcheck="false" aria-label="Generated assessment and plan"></textarea>
+      <div class="btns">
+        <button class="b" id="copy">Copy A/P</button>
+        <button class="b ghost" id="clear">Clear all</button>
+        <span class="ok" id="ok" hidden>Copied</span>
+      </div>
+    </aside>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap lower">
+  <section>
+    <h2>Looks like an HCC, isn't one in V28</h2>
+    <p class="lede" style="margin-bottom:10px">Keep documenting these for care and quality, but they earn nothing here. Look for the paying condition in the same patient.</p>
+    <div id="traps"></div>
+  </section>
+  <section class="rules">
+    <h2>What makes it count</h2>
+    <ol>
+      <li><b>It lives in the A/P, with a status and a plan.</b> A problem list entry, PMH line or "stable" alone is the most common miss. Monitor, evaluate, assess or treat: show at least one.</li>
+      <li><b>Face-to-face or video.</b> Audio-only phone visits don't qualify for Medicare Advantage risk adjustment.</li>
+      <li><b>Current, specific language.</b> "History of AF" reads as resolved. In clinic, "probable" or "rule out" isn't coded. Give type, stage and acuity.</li>
+      <li><b>Write the stage, not just the number.</b> "eGFR 41" is not CKD 3b; "CKD stage 3b, eGFR 41" is.</li>
+      <li><b>Hierarchies.</b> Heart failure outranks cardiomyopathy, and CKD 5 outranks 4 and 3, for the risk score. Still document both when true; ask PCSS whether the $20 counts each.</li>
+      <li><b>Every January it resets.</b> Each condition has to be re-documented once per calendar year.</li>
+      <li><b>Only what's true and assessed.</b> Retroactive or templated diagnoses without support are what audits and False Claims cases target.</li>
+    </ol>
+  </section>
+</div>
+<div class="wrap"><p class="foot">Mappings checked against published CMS-HCC V28 payment-year 2026 code lists; weights are community non-dual aged factors. Codes marked "confirm" are worth a quick check with your coding team. Not legal or billing advice.</p></div>
+</div>
+
+<div class="bar"><span id="barTxt">0 ticked</span><button id="copy2">Copy A/P</button></div>
+
+<script>
+{
+const C=[
+{g:"Heart",id:"hf",n:"Heart failure",h:"226",w:"0.360",c:[["I50.22","chronic systolic"],["I50.32","chronic diastolic"],["I50.42","chronic combined"],["I11.0","+ HTN"],["I13.0","+ HTN + CKD"]],
+m:["Type (systolic/diastolic/combined) and acuity, not \"CHF\"","If decompensated and treated today: acute on chronic (I50.23/.33/.43) maps to the higher HCC 224","With hypertension, ICD-10 presumes the link: I11.0 + I50.x"],sp:"HCCHF",
+p:"Chronic ***(systolic/diastolic/combined) heart failure (***HFrEF/HFpEF), NYHA class ***. Most recent LVEF ***% by *** (***date). Today ***(euvolemic/volume overloaded), weight *** lb, NT-proBNP ***. Etiology: ***. GDMT: ***. Plan: ***(continue/titrate) ***; daily weights, sodium restriction; follow-up ***."},
+{g:"Heart",id:"cm",n:"Cardiomyopathy / HCM",h:"227",c:[["I42.1","obstructive HCM"],["I42.2","nonobstructive HCM"],["I42.0","dilated"],["I42.5","restrictive"]],
+m:["Name the type; \"LV dysfunction\" alone doesn't map","CMR fibrosis (LGE) is part of HCM: no separate code, but cite it as evidence of active assessment","In HCM, look for the add-ons: NSVT (I47.29), AF, and HF if symptomatic","Gene-positive, phenotype-negative: don't code I42.x"],sp:"HCCCM",
+p:"***(Obstructive/nonobstructive) hypertrophic cardiomyopathy (I42.***). Max wall thickness *** mm; LVOT gradient *** mmHg at rest / *** provoked. CMR ***(date): LGE ***% of LV mass. NYHA ***. Genotype ***. SCD risk reviewed: ***(NSVT on monitor ***; ICD ***). Therapy: ***(beta-blocker/mavacamten/aficamten); LVEF on echo *** ***%. Plan: ***."},
+{g:"Heart",id:"amy",n:"Cardiac amyloidosis",h:"50",w:"0.648",c:[["E85.82","wild-type ATTR"],["E85.81","AL"],["E85.1 / E85.2","hereditary, confirm"],["I43","code also"]],
+m:["Type the amyloid; E85.9 maps but is weak","Highest-weight condition in this list; worth documenting at every MA visit"],sp:"HCCATTR",
+p:"Transthyretin amyloid cardiomyopathy, ***(wild-type/variant ***) (E85.*** with I43). Diagnosed *** by ***(Tc-PYP grade ***/biopsy); monoclonal screen negative. NYHA ***, NT-proBNP ***, eGFR ***, stage ***. Disease-modifying therapy: *** since ***, tolerating ***. Plan: ***; repeat labs ***."},
+{g:"Heart",id:"af",n:"Atrial fibrillation / flutter",h:"238",w:"0.299",c:[["I48.0","paroxysmal"],["I48.19","persistent"],["I48.21","permanent"],["I48.3","typical flutter"]],
+m:["Say the type; avoid \"history of AF\" while you're still anticoagulating or monitoring","Still code after ablation if you're treating or surveilling it"],sp:"HCCAF",
+p:"***(Paroxysmal/persistent/permanent) atrial fibrillation (I48.***). CHA2DS2-VASc ***. Rhythm today ***, rate ***. Strategy: ***(rate/rhythm) with ***. Anticoagulation: *** — no bleeding, continue. Plan: ***."},
+{g:"Heart",id:"cond",n:"SSS, complete heart block, VT or NSVT",h:"238",w:"0.299",c:[["I47.29","NSVT / other VT"],["I49.5","sick sinus"],["I44.2","complete AV block"],["I47.20","VT, unspecified"]],
+m:["Keep documenting the rhythm after a pacemaker or ICD; the device controls it, it didn't cure it","First- and second-degree block, SVT and PVCs don't map"],sp:"HCCCOND",
+p:"***(Nonsustained ventricular tachycardia/sick sinus syndrome/complete heart block) (I***). ***(Longest run *** beats on *** monitor ***date / s/p *** ***date; device check ***: ***% pacing, *** events). Relevance: ***(SCD risk, ICD decision, beta-blocker). Plan: ***."},
+{g:"Heart",id:"acs",n:"MI or unstable angina, last 4 weeks",h:"228/229",c:[["I21.4","NSTEMI"],["I21.***","STEMI by wall"],["I20.0","unstable angina"]],
+m:["Within 4 weeks of the event only","After 4 weeks it becomes old MI (I25.2), which doesn't map"],sp:"HCCACS",
+p:"***(NSTEMI/STEMI) (I21.***) on *** (within 4 weeks), s/p ***. Today ***(no recurrent angina). DAPT: ***; high-intensity statin; cardiac rehab ***. Plan: ***."},
+{g:"Heart",id:"ph",n:"Pulmonary hypertension",h:"226",w:"0.360",c:[["I27.22","due to left heart"],["I27.23","due to lung disease"],["I27.24","CTEPH"],["I27.0","PAH"]],
+m:["Common unclaimed win in HFpEF and valve patients","Name the WHO group and the measurement it rests on"],sp:"HCCPH",
+p:"Pulmonary hypertension, WHO group *** (I27.***), RVSP *** mmHg by echo ***(date) / mPAP *** on RHC. RV function ***. Driver: ***. Plan: ***."},
+{g:"Heart",id:"vte",n:"Chronic DVT or PE on anticoagulation",h:"267",c:[["I82.5***","chronic DVT"],["I27.82","chronic PE, confirm"],["Z79.01","long-term anticoag"]],
+m:["Only while still on treatment","Completed therapy is history (Z86.7x), which doesn't map"],sp:"HCCVTE",
+p:"Chronic ***(DVT of ***/pulmonary embolism) (I***), on long-term anticoagulation with *** (Z79.01) since ***. No bleeding. Plan: continue ***; reassess duration ***."},
+{g:"Heart",id:"tx",n:"Heart transplant or LVAD",h:"221/223",c:[["Z94.1","transplant status"],["Z95.811","LVAD"]],
+m:["Status codes count when you assess them"],sp:"HCCTX",
+p:"***(Heart transplant status (Z94.1), transplanted ***/LVAD in place (Z95.811), ***device). Function ***; ***(immunosuppression/INR) reviewed. Plan: ***."},
+{g:"Kidney and metabolic",id:"ckd",n:"CKD stage 3a or worse",h:"326–329",w:"0.127–0.815",c:[["N18.31","3a"],["N18.32","3b"],["N18.4","4"],["N18.5","5"],["I12.9","+ HTN"],["E11.22","+ DM"]],
+m:["The single most-missed HCC in cardiology clinic","Write the stage in words; eGFR alone doesn't code","Stage 3b and 4 are separate HCCs from 3a"],sp:"HCCCKD",
+p:"Chronic kidney disease stage ***(3a/3b/4) (N18.***), eGFR *** (***date), ***(hypertensive/diabetic/cardiorenal). Relevant today: ***(diuretic, RAAS/MRA, SGLT2i dosing; K ***). Plan: ***; BMP ***."},
+{g:"Kidney and metabolic",id:"dm",n:"Diabetes",h:"36–38",w:"0.166",c:[["E11.9","no complication"],["E11.22","with CKD"],["E11.65","hyperglycemia"],["Z79.4","insulin"]],
+m:["In V28 all diabetes HCCs pay the same; E11.9 is enough, specificity is still good practice","PCP manages it? Document your own CV-relevant assessment, not just \"per PCP\""],sp:"HCCDM",
+p:"Type 2 diabetes mellitus (E11.***), A1c ***% (***date). On ***. Cardiovascular relevance: ***(SGLT2i/GLP-1 RA indicated, started/continued ***). Plan: ***; coordinate with PCP."},
+{g:"Kidney and metabolic",id:"ob",n:"Class 3 obesity (BMI 40+)",h:"48",w:"0.186",c:[["E66.813","class 3"],["Z68.41–.45","BMI 40+"]],
+m:["BMI 35–39.9 doesn't map in V28, even with comorbidities","Code the diagnosis plus BMI; a vitals BMI alone doesn't count"],sp:"HCCOB",
+p:"Class 3 obesity (E66.813), BMI *** (Z68.4***). Contributing to ***(HFpEF/AF/OSA/dyspnea). Discussed ***; ***(GLP-1 RA/referral to weight management) ***. Plan: ***."},
+{g:"Lung and nervous system",id:"copd",n:"COPD",h:"280",c:[["J44.9","COPD"],["J43.9","emphysema"],["J44.1","exacerbation"]],
+m:["Tie it to your decisions: dyspnea attribution, beta-blocker choice, PH"],sp:"HCCCOPD",
+p:"COPD (J44.***), ***(GOLD ***), on ***. Relevance today: ***(dyspnea partly pulmonary; cardioselective beta-blocker ***). Plan: ***; follow with ***."},
+{g:"Lung and nervous system",id:"resp",n:"Chronic hypoxic respiratory failure",h:"213",c:[["J96.11","chronic, hypoxic"]],
+m:["Home oxygen alone isn't the diagnosis; state chronic respiratory failure and why"],sp:"HCCRESP",
+p:"Chronic hypoxic respiratory failure (J96.11) due to ***, on home O2 *** L. SpO2 today ***. Plan: ***."},
+{g:"Lung and nervous system",id:"cva",n:"Stroke with lasting hemiparesis",h:"253",w:"0.387",c:[["I69.35***","hemiparesis after stroke"]],
+m:["\"History of stroke\" without deficit (Z86.73) doesn't map; the residual does"],sp:"HCCCVA",
+p:"Hemiparesis of ***(dominant/nondominant) side following ischemic stroke (I69.35***) ***(date). Secondary prevention: ***. Plan: ***."}
+];
+const T=[
+["Hypertension, hyperlipidemia","Document normally. Look for HTN + HF (I11.0) or HTN + CKD (I12.9)."],
+["Stable CAD, angina, old MI","Stable angina and CAD-with-angina codes lost their HCC. Check for ischemic cardiomyopathy, HF or CKD."],
+["Tobacco use / nicotine dependence","No HCC. Still document; counseling 3+ minutes is separately billable (99406)."],
+["Obesity class 1–2, BMI under 40","No HCC. Only BMI 40+ or class 3 maps."],
+["Aortic atherosclerosis, unruptured AAA, PVD, claudication","Dropped in V28. PAD with ulceration or gangrene still maps."],
+["Valve disease, OSA","No HCC. Look for the HF, AF or PH it causes."],
+["SVT, PVCs, 1st- or 2nd-degree AV block","No HCC. SSS, complete block, VT and AF/flutter do."],
+["History of DVT/PE or stroke without deficit","No HCC once treatment ends or without a residual."],
+["CKD stage 1–2","No HCC. Stage 3a and worse do."]
+];
+const $=id=>document.getElementById(id);
+const sel=new Set(["hf","af","ckd"]);
+const groups=[...new Set(C.map(x=>x.g))];
+$("list").innerHTML=groups.map(g=>`<h3>${g}</h3>`+C.filter(x=>x.g===g).map(x=>`
+<div class="row" data-id="${x.id}">
+<button class="pick" type="button" aria-pressed="false"><span class="box"></span><span><span class="nm">${x.n}</span><span class="cd">${x.c.slice(0,3).map(k=>k[0]).join(" · ")}</span></span><span class="hcc"><b>HCC ${x.h}</b>${x.w?`<small>weight ${x.w}</small>`:""}</span></button>
+<details class="more"><summary>Codes and what the note needs</summary>
+<div class="codes">${x.c.map(k=>`<span><b>${k[0]}</b>${k[1]}</span>`).join("")}</div>
+<ul>${x.m.map(s=>`<li>${s}</li>`).join("")}</ul>
+<p class="sp">SmartPhrase name: <code>.${x.sp}</code></p>
+</details></div>`).join("")).join("");
+$("traps").innerHTML=T.map(t=>`<div class="trap"><div><b>${t[0]}</b><span class="no">No V28 HCC</span></div><div>${t[1]}</div></div>`).join("");
+function render(){
+  document.querySelectorAll(".row").forEach(r=>{const on=sel.has(r.dataset.id);r.querySelector(".pick").classList.toggle("on",on);r.querySelector(".pick").setAttribute("aria-pressed",on)});
+  const chosen=C.filter(x=>sel.has(x.id));
+  $("out").value=chosen.map((x,i)=>`${i+1}. ${x.p}`).join("\n\n")||"";
+  $("out").placeholder="Tick conditions on the left to build the assessment and plan.";
+  $("nSel").textContent=chosen.length;
+  $("nUsd").textContent="$"+chosen.length*20;
+  $("barTxt").textContent=chosen.length+" ticked · $"+chosen.length*20;
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest(".pick");if(!b)return;const id=b.parentElement.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render()});
+async function copy(){
+  const t=$("out").value;if(!t)return;
+  let done=false;
+  try{await navigator.clipboard.writeText(t);done=true}catch(e){}
+  if(!done){try{$("out").select();done=document.execCommand("copy")}catch(e){}}
+  $("ok").textContent=done?"Copied":"Select the text and copy it manually";
+  $("ok").hidden=false;setTimeout(()=>{$("ok").hidden=true},2200);
+  const b=$("copy2");b.textContent=done?"Copied":"Copy failed";setTimeout(()=>{b.textContent="Copy A/P"},1800);
+}
+$("copy").addEventListener("click",copy);
+$("copy2").addEventListener("click",copy);
+$("clear").addEventListener("click",()=>{sel.clear();render()});
+render();
+}
+</script>
+</body>
+</html>
