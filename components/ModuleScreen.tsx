@@ -368,6 +368,7 @@ export function ModuleScreen({ id }: { id: string }) {
           <button type="button" className="chip flex-1" onClick={() => apRef.current?.scrollIntoView({ behavior: "smooth" })}>
             View A&amp;P
           </button>
+          <a href="/hcc" target="_blank" rel="noopener" className="chip inline-flex items-center justify-center self-stretch font-semibold" style={{ background: "#d97706", color: "white", borderColor: "transparent" }} aria-label="Open HCC kit in a new tab">HCC</a>
           <button
             type="button"
             className="chip flex-[2] font-semibold"

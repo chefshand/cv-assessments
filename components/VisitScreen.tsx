@@ -458,6 +458,7 @@ export function VisitScreen() {
         <div className="fixed inset-x-0 bottom-0 z-10 border-t px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur" style={{ background: "color-mix(in srgb, var(--card) 88%, transparent)", borderColor: "var(--border)" }}>
           <div className="mx-auto flex max-w-2xl items-center gap-2 lg:max-w-5xl">
             <button type="button" className="chip flex-1" onClick={() => apRef.current?.scrollIntoView({ behavior: "smooth" })}>View A&amp;P</button>
+            <a href="/hcc" target="_blank" rel="noopener" className="chip inline-flex items-center justify-center self-stretch font-semibold" style={{ background: "#d97706", color: "white", borderColor: "transparent" }} aria-label="Open HCC kit in a new tab">HCC</a>
             <button
               type="button"
               className="chip flex-[2] font-semibold"
